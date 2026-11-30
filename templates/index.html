@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f8">
+    <title>Handwritten Digit Recognition – Hybrid CNN-SVM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+    <main class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/" aria-label="Digit Lab home">
+                <span class="brand-mark">0–9</span>
+                <span>Digit Lab</span>
+            </a>
+            <span class="model-tag"><span class="status-dot"></span> CNN-SVM Ready</span>
+        </header>
+
+        <section class="intro">
+            <p class="eyebrow">HYBRID CNN-SVM DIGIT RECOGNITION</p>
+            <h1>What digit did you draw?</h1>
+            <p class="intro-copy">Draw one digit below. You can compare predictions between the deep Convolutional Neural Network (CNN) and the Hybrid CNN-SVM classifier.</p>
+        </section>
+
+        <section class="workspace" aria-label="Digit recognition workspace">
+            <section class="card drawing-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="step-label">YOUR INPUT</p>
+                        <h2>Draw a digit</h2>
+                    </div>
+                    <button id="clear-button" class="button button-quiet" type="button">Clear</button>
+                </div>
+
+                <div class="canvas-frame">
+                    <canvas id="drawing-canvas" width="280" height="280"
+                            aria-label="Drawing canvas. Draw a digit using your mouse or finger."></canvas>
+                    <span class="canvas-caption">Draw in the center</span>
+                </div>
+
+                <p id="status-message" class="status-message" role="status" aria-live="polite">
+                    Use your finger or mouse to draw one digit.
+                </p>
+
+                <div class="model-toggle-container">
+                    <span class="toggle-label">Classifier Model</span>
+                    <div class="toggle-switch" role="radiogroup" aria-label="Classifier selection">
+                        <button type="button" class="toggle-btn active" data-model="hybrid" id="toggle-hybrid" role="radio" aria-checked="true">CNN + SVM</button>
+                        <button type="button" class="toggle-btn" data-model="cnn" id="toggle-cnn" role="radio" aria-checked="false">CNN Only</button>
+                    </div>
+                </div>
+
+                <button id="predict-button" class="button button-primary" type="button">
+                    <span>Recognize digit</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </section>
+
+            <section class="card result-card" aria-live="polite">
+                <p class="step-label">MODEL PREDICTION</p>
+                <h2>It looks like</h2>
+                <div id="predicted-digit" class="predicted-digit">?</div>
+                <p id="prediction-copy" class="prediction-copy">Your prediction will appear here.</p>
+                <div class="confidence-heading">
+                    <span>Confidence by digit</span>
+                    <span class="confidence-note">0–9</span>
+                </div>
+                <div id="confidence-list" class="confidence-list"></div>
+            </section>
+        </section>
+
+        <footer class="footer">
+            <span>MNIST 80/10/10 stratified split • Hybrid CNN (128-d features) + SVM</span>
+            <span>Drawings are processed in-memory for prediction and not saved.</span>
+        </footer>
+    </main>
+</body>
+</html>

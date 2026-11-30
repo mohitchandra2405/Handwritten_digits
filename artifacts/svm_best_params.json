@@ -1,0 +1,74 @@
+{
+  "best_hyperparameters": {
+    "kernel": "linear",
+    "C": 0.1
+  },
+  "validation_accuracy_subset": 0.9915714285714285,
+  "validation_accuracy_full": 0.992,
+  "refit_time_sec": 14.63,
+  "all_tuning_results": [
+    {
+      "kernel": "linear",
+      "C": 0.1,
+      "degree": 3,
+      "val_accuracy": 0.9915714285714285,
+      "fit_time_sec": 0.35
+    },
+    {
+      "kernel": "linear",
+      "C": 1.0,
+      "degree": 3,
+      "val_accuracy": 0.9915714285714285,
+      "fit_time_sec": 0.3
+    },
+    {
+      "kernel": "linear",
+      "C": 10.0,
+      "degree": 3,
+      "val_accuracy": 0.9915714285714285,
+      "fit_time_sec": 0.28
+    },
+    {
+      "kernel": "rbf",
+      "C": 0.1,
+      "degree": 3,
+      "val_accuracy": 0.9902857142857143,
+      "fit_time_sec": 1.58
+    },
+    {
+      "kernel": "rbf",
+      "C": 1.0,
+      "degree": 3,
+      "val_accuracy": 0.9912857142857143,
+      "fit_time_sec": 0.69
+    },
+    {
+      "kernel": "rbf",
+      "C": 10.0,
+      "degree": 3,
+      "val_accuracy": 0.991,
+      "fit_time_sec": 0.62
+    },
+    {
+      "kernel": "poly",
+      "C": 0.1,
+      "degree": 3,
+      "val_accuracy": 0.9587142857142857,
+      "fit_time_sec": 3.55
+    },
+    {
+      "kernel": "poly",
+      "C": 1.0,
+      "degree": 3,
+      "val_accuracy": 0.9864285714285714,
+      "fit_time_sec": 1.29
+    },
+    {
+      "kernel": "poly",
+      "C": 10.0,
+      "degree": 3,
+      "val_accuracy": 0.9904285714285714,
+      "fit_time_sec": 0.78
+    }
+  ]
+}
