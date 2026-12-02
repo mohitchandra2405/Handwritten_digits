@@ -3,32 +3,28 @@ const context = canvas.getContext("2d");
 const clearButton = document.getElementById("clear-button");
 const predictButton = document.getElementById("predict-button");
 const statusMessage = document.getElementById("status-message");
-const predictedDigit = document.getElementById("predicted-digit");
+const predictedNumber = document.getElementById("predicted-number");
 const predictionCopy = document.getElementById("prediction-copy");
 const confidenceList = document.getElementById("confidence-list");
+const toggleSequence = document.getElementById("toggle-sequence");
 const toggleHybrid = document.getElementById("toggle-hybrid");
 const toggleCnn = document.getElementById("toggle-cnn");
 
 let drawing = false;
 let hasInk = false;
-let selectedModel = "hybrid";
+let selectedModel = "sequence";
 
 function updateToggle(model) {
     selectedModel = model;
-    if (model === "hybrid") {
-        toggleHybrid.classList.add("active");
-        toggleHybrid.setAttribute("aria-checked", "true");
-        toggleCnn.classList.remove("active");
-        toggleCnn.setAttribute("aria-checked", "false");
-    } else {
-        toggleCnn.classList.add("active");
-        toggleCnn.setAttribute("aria-checked", "true");
-        toggleHybrid.classList.remove("active");
-        toggleHybrid.setAttribute("aria-checked", "false");
-    }
+    [toggleSequence, toggleHybrid, toggleCnn].forEach((button) => {
+        const isSelected = button.dataset.model === model;
+        button.classList.toggle("active", isSelected);
+        button.setAttribute("aria-checked", String(isSelected));
+    });
 }
 
-if (toggleHybrid && toggleCnn) {
+if (toggleSequence && toggleHybrid && toggleCnn) {
+    toggleSequence.addEventListener("click", () => updateToggle("sequence"));
     toggleHybrid.addEventListener("click", () => updateToggle("hybrid"));
     toggleCnn.addEventListener("click", () => updateToggle("cnn"));
 }
@@ -85,7 +81,7 @@ function stopDrawing(event) {
 }
 
 function resetResult() {
-    predictedDigit.textContent = "?";
+    predictedNumber.textContent = "?";
     predictionCopy.textContent = "Your prediction will appear here.";
     confidenceList.replaceChildren();
 }
@@ -94,7 +90,7 @@ function clearCanvas() {
     paintBackground();
     hasInk = false;
     resetResult();
-    statusMessage.textContent = "Canvas cleared. Draw one digit.";
+    statusMessage.textContent = "Canvas cleared. Write a number.";
 }
 
 function makeBlob() {
@@ -109,42 +105,61 @@ function makeBlob() {
     });
 }
 
-function showProbabilities(probabilities) {
+function showProbabilities(digitResults) {
     confidenceList.replaceChildren();
 
-    probabilities.forEach((probability, digit) => {
-        const row = document.createElement("div");
-        row.className = "probability-row";
+    digitResults.forEach((result, index) => {
+        const group = document.createElement("section");
+        group.className = "digit-confidence";
 
-        if (digit === Number(predictedDigit.textContent)) {
-            row.classList.add("is-top");
-        }
+        const heading = document.createElement("h3");
+        heading.className = "digit-confidence-heading";
+        heading.textContent =
+            "Position " + (index + 1) + " · predicted " + result.digit +
+            " (" + (result.confidence * 100).toFixed(1) + "%)";
+        group.appendChild(heading);
 
-        const digitLabel = document.createElement("span");
-        digitLabel.className = "probability-digit";
-        digitLabel.textContent = String(digit);
+        const rankedProbabilities = result.probabilities
+            .map((probability, digit) => ({ digit, probability }))
+            .sort((first, second) => second.probability - first.probability)
+            .slice(0, 3);
 
-        const track = document.createElement("div");
-        track.className = "probability-track";
-        track.setAttribute("aria-label", "Digit " + digit + " probability");
+        rankedProbabilities.forEach(({ digit, probability }) => {
+            const row = document.createElement("div");
+            row.className = "probability-row";
 
-        const fill = document.createElement("div");
-        fill.className = "probability-fill";
-        fill.style.width = (probability * 100).toFixed(1) + "%";
-        track.appendChild(fill);
+            if (digit === result.digit) {
+                row.classList.add("is-top");
+            }
 
-        const value = document.createElement("span");
-        value.className = "probability-value";
-        value.textContent = (probability * 100).toFixed(1) + "%";
+            const digitLabel = document.createElement("span");
+            digitLabel.className = "probability-digit";
+            digitLabel.textContent = String(digit);
 
-        row.append(digitLabel, track, value);
-        confidenceList.appendChild(row);
+            const track = document.createElement("div");
+            track.className = "probability-track";
+            track.setAttribute("aria-label", "Digit " + digit + " probability");
+
+            const fill = document.createElement("div");
+            fill.className = "probability-fill";
+            fill.style.width = (probability * 100).toFixed(1) + "%";
+            track.appendChild(fill);
+
+            const value = document.createElement("span");
+            value.className = "probability-value";
+            value.textContent = (probability * 100).toFixed(1) + "%";
+
+            row.append(digitLabel, track, value);
+            group.appendChild(row);
+        });
+
+        confidenceList.appendChild(group);
     });
 }
 
-async function predictDigit() {
+async function predictNumber() {
     if (!hasInk) {
-        statusMessage.textContent = "Draw a digit first.";
+        statusMessage.textContent = "Write at least one digit first.";
         return;
     }
 
@@ -167,12 +182,19 @@ async function predictDigit() {
             throw new Error(result.error || "Prediction failed.");
         }
 
-        predictedDigit.textContent = String(result.digit);
-        const modelLabel = result.model === "hybrid" ? "CNN+SVM" : "CNN";
+        predictedNumber.textContent = result.prediction;
+        const modelLabel = result.model === "sequence"
+            ? "Sequence Reader"
+            : result.model === "hybrid"
+                ? "CNN+SVM"
+                : "CNN";
+        const digitCount = result.digits.length;
+        const digitLabel = digitCount === 1 ? "digit" : "digits";
         predictionCopy.textContent =
-            modelLabel + " Confidence: " + (result.confidence * 100).toFixed(1) + "%";
-        showProbabilities(result.probabilities);
-        statusMessage.textContent = "Prediction complete (" + modelLabel + "). Draw again or clear canvas.";
+            digitCount + " " + digitLabel + " recognized with " + modelLabel + ".";
+        showProbabilities(result.digits);
+        statusMessage.textContent =
+            "Recognized " + digitCount + " " + digitLabel + " (" + modelLabel + "). Write again or clear the canvas.";
     } catch (error) {
         statusMessage.textContent = error.message || "Could not reach the prediction server.";
     } finally {
@@ -186,4 +208,4 @@ canvas.addEventListener("pointermove", continueDrawing);
 canvas.addEventListener("pointerup", stopDrawing);
 canvas.addEventListener("pointercancel", stopDrawing);
 clearButton.addEventListener("click", clearCanvas);
-predictButton.addEventListener("click", predictDigit);
+predictButton.addEventListener("click", predictNumber);
